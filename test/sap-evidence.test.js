@@ -36,3 +36,16 @@ test('formata o resumo como extração heurística', () => {
   assert.match(summary, /12345678/);
   assert.match(summary, /status 51/);
 });
+
+test('não classifica negações explícitas como evidência de erro', () => {
+  const result = analyzeSapEvidence([
+    'Processamento concluído sem erro',
+    'Não há falha na integração',
+    'No error detected',
+    'ERROR: falha real ao processar IDoc 12345678'
+  ].join('\n'));
+
+  assert.deepEqual(result.evidenceLines, [
+    'ERROR: falha real ao processar IDoc 12345678'
+  ]);
+});
